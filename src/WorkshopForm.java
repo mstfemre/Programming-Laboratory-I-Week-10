@@ -1,7 +1,8 @@
 import java.awt.*;
+import java.awt.event.*;
 import javax.swing.*;
 
-public class WorkshopForm extends JFrame {
+public class WorkshopForm extends JFrame implements ActionListener {
 
     JTextField txtName;
     JComboBox<String> cmbWorkshop;
@@ -91,10 +92,18 @@ public class WorkshopForm extends JFrame {
         lblWarning.setBounds(20, 220, 400, 25);
         add(lblWarning);
 
-        cmbWorkshop.addActionListener(e -> lblTotal.setText(getTotal() + " TL"));
-        chkKit.addActionListener(e -> lblTotal.setText(getTotal() + " TL"));
+        cmbWorkshop.addActionListener(this);
+        chkKit.addActionListener(this);
+        btnConfirm.addActionListener(this);
+        btnClear.addActionListener(this);
+    }
 
-        btnConfirm.addActionListener(e -> {
+    public void actionPerformed(ActionEvent e) {
+        if (e.getSource() == cmbWorkshop || e.getSource() == chkKit) {
+            lblTotal.setText(getTotal() + " TL");
+        }
+
+        if (e.getSource() == btnConfirm) {
             String name = txtName.getText().trim();
 
             if (name.equals("")) {
@@ -131,9 +140,9 @@ public class WorkshopForm extends JFrame {
                         + "Materials kit: " + kit + "\n"
                         + "Total fee: " + getTotal() + " TL");
             }
-        });
+        }
 
-        btnClear.addActionListener(e -> {
+        if (e.getSource() == btnClear) {
             txtName.setText("");
             cmbWorkshop.setSelectedIndex(-1);
             group.clearSelection();
@@ -141,7 +150,7 @@ public class WorkshopForm extends JFrame {
             lblWarning.setText("");
             txtSummary.setText("");
             lblTotal.setText("0 TL");
-        });
+        }
     }
 
     int getTotal() {
