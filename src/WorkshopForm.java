@@ -6,7 +6,7 @@ public class WorkshopForm extends JFrame {
     JTextField txtName;
     JComboBox<String> cmbWorkshop;
     JRadioButton rbMorning, rbAfternoon;
-    ButtonGroup sessionGroup;
+    ButtonGroup group;
     JCheckBox chkKit;
     JLabel lblTotal, lblWarning;
     JTextArea txtSummary;
@@ -14,153 +14,153 @@ public class WorkshopForm extends JFrame {
 
     public WorkshopForm() {
         setTitle("Workshop registration");
-        setSize(720, 300);
+        setSize(700, 300);
+        setLayout(null);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setLocationRelativeTo(null);
-        setLayout(new BorderLayout(10, 10));
 
-        // sol taraf - isim ve workshop
-        JPanel leftPanel = new JPanel(new GridLayout(4, 1, 5, 5));
+        JLabel l1 = new JLabel("Participant name");
+        l1.setBounds(20, 20, 150, 20);
+        add(l1);
+
         txtName = new JTextField();
-        String[] items = {"Robotics - 150 TL", "Design - 100 TL", "Coding - 120 TL"};
-        cmbWorkshop = new JComboBox<>(items);
-        cmbWorkshop.setSelectedIndex(-1); // baslangicta secili olmasin
+        txtName.setBounds(20, 45, 180, 25);
+        add(txtName);
 
-        leftPanel.add(new JLabel("Participant name"));
-        leftPanel.add(txtName);
-        leftPanel.add(new JLabel("Workshop"));
-        leftPanel.add(cmbWorkshop);
+        JLabel l2 = new JLabel("Workshop");
+        l2.setBounds(20, 80, 150, 20);
+        add(l2);
 
-        // orta - session, kit, toplam ucret, butonlar
-        JPanel midPanel = new JPanel(new GridLayout(6, 1, 5, 5));
+        String[] workshops = {"Robotics - 150 TL", "Design - 100 TL", "Coding - 120 TL"};
+        cmbWorkshop = new JComboBox<>(workshops);
+        cmbWorkshop.setSelectedIndex(-1);
+        cmbWorkshop.setBounds(20, 105, 180, 25);
+        add(cmbWorkshop);
+
+        JLabel l3 = new JLabel("Session");
+        l3.setBounds(240, 20, 150, 20);
+        add(l3);
+
         rbMorning = new JRadioButton("Morning");
-        rbAfternoon = new JRadioButton("Afternoon");
-        sessionGroup = new ButtonGroup();
-        sessionGroup.add(rbMorning);
-        sessionGroup.add(rbAfternoon);
+        rbMorning.setBounds(240, 45, 90, 25);
+        add(rbMorning);
 
-        JPanel radioPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        radioPanel.add(rbMorning);
-        radioPanel.add(rbAfternoon);
+        rbAfternoon = new JRadioButton("Afternoon");
+        rbAfternoon.setBounds(330, 45, 100, 25);
+        add(rbAfternoon);
+
+        group = new ButtonGroup();
+        group.add(rbMorning);
+        group.add(rbAfternoon);
+
+        JLabel l4 = new JLabel("Optional materials");
+        l4.setBounds(240, 80, 150, 20);
+        add(l4);
 
         chkKit = new JCheckBox("Materials kit (+30 TL)");
+        chkKit.setBounds(240, 105, 180, 25);
+        add(chkKit);
+
+        JLabel l5 = new JLabel("Total fee");
+        l5.setBounds(240, 140, 70, 25);
+        add(l5);
 
         lblTotal = new JLabel("0 TL");
         lblTotal.setFont(new Font("Arial", Font.BOLD, 16));
-        JPanel totalPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        totalPanel.add(new JLabel("Total fee"));
-        totalPanel.add(lblTotal);
+        lblTotal.setBounds(320, 140, 100, 25);
+        add(lblTotal);
 
         btnConfirm = new JButton("Confirm");
+        btnConfirm.setBounds(240, 175, 90, 25);
+        add(btnConfirm);
+
         btnClear = new JButton("Clear");
-        JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        btnPanel.add(btnConfirm);
-        btnPanel.add(btnClear);
+        btnClear.setBounds(340, 175, 80, 25);
+        add(btnClear);
 
-        midPanel.add(new JLabel("Session"));
-        midPanel.add(radioPanel);
-        midPanel.add(new JLabel("Optional materials"));
-        midPanel.add(chkKit);
-        midPanel.add(totalPanel);
-        midPanel.add(btnPanel);
+        JLabel l6 = new JLabel("Registration summary");
+        l6.setBounds(460, 20, 200, 20);
+        add(l6);
 
-        // sag - ozet
-        JPanel rightPanel = new JPanel(new BorderLayout());
         txtSummary = new JTextArea();
         txtSummary.setEditable(false);
-        rightPanel.add(new JLabel("Registration summary"), BorderLayout.NORTH);
-        rightPanel.add(new JScrollPane(txtSummary), BorderLayout.CENTER);
+        txtSummary.setBounds(460, 45, 200, 155);
+        add(txtSummary);
 
-        JPanel center = new JPanel(new GridLayout(1, 3, 15, 0));
-        center.add(leftPanel);
-        center.add(midPanel);
-        center.add(rightPanel);
-
-        // uyari labeli en altta
-        lblWarning = new JLabel(" ");
+        lblWarning = new JLabel("");
         lblWarning.setForeground(Color.RED);
+        lblWarning.setBounds(20, 220, 400, 25);
+        add(lblWarning);
 
-        add(center, BorderLayout.CENTER);
-        add(lblWarning, BorderLayout.SOUTH);
+        cmbWorkshop.addActionListener(e -> lblTotal.setText(getTotal() + " TL"));
+        chkKit.addActionListener(e -> lblTotal.setText(getTotal() + " TL"));
 
-        // eventler
-        cmbWorkshop.addActionListener(e -> updateTotal());
-        chkKit.addActionListener(e -> updateTotal());
-        btnConfirm.addActionListener(e -> confirm());
-        btnClear.addActionListener(e -> clear());
+        btnConfirm.addActionListener(e -> {
+            String name = txtName.getText().trim();
+
+            if (name.equals("")) {
+                lblWarning.setText("Enter the participant name.");
+            } else if (cmbWorkshop.getSelectedIndex() == -1) {
+                lblWarning.setText("Select a workshop.");
+            } else if (!rbMorning.isSelected() && !rbAfternoon.isSelected()) {
+                lblWarning.setText("Select a session.");
+            } else {
+                lblWarning.setText("");
+
+                String workshop = "";
+                if (cmbWorkshop.getSelectedIndex() == 0) {
+                    workshop = "Robotics";
+                } else if (cmbWorkshop.getSelectedIndex() == 1) {
+                    workshop = "Design";
+                } else {
+                    workshop = "Coding";
+                }
+
+                String session = "Afternoon";
+                if (rbMorning.isSelected()) {
+                    session = "Morning";
+                }
+
+                String kit = "No";
+                if (chkKit.isSelected()) {
+                    kit = "Yes";
+                }
+
+                txtSummary.setText("Name: " + name + "\n"
+                        + "Workshop: " + workshop + "\n"
+                        + "Session: " + session + "\n"
+                        + "Materials kit: " + kit + "\n"
+                        + "Total fee: " + getTotal() + " TL");
+            }
+        });
+
+        btnClear.addActionListener(e -> {
+            txtName.setText("");
+            cmbWorkshop.setSelectedIndex(-1);
+            group.clearSelection();
+            chkKit.setSelected(false);
+            lblWarning.setText("");
+            txtSummary.setText("");
+            lblTotal.setText("0 TL");
+        });
     }
 
-    int getPrice() {
-        int index = cmbWorkshop.getSelectedIndex();
-        int price = 0;
+    int getTotal() {
+        int total = 0;
 
-        if (index == 0) {
-            price = 150;
-        } else if (index == 1) {
-            price = 100;
-        } else if (index == 2) {
-            price = 120;
+        if (cmbWorkshop.getSelectedIndex() == 0) {
+            total = 150;
+        } else if (cmbWorkshop.getSelectedIndex() == 1) {
+            total = 100;
+        } else if (cmbWorkshop.getSelectedIndex() == 2) {
+            total = 120;
         } else {
-            return 0; // workshop secilmediyse 0
+            return 0;
         }
 
         if (chkKit.isSelected()) {
-            price = price + 30;
+            total = total + 30;
         }
-        return price;
-    }
-
-    void updateTotal() {
-        lblTotal.setText(getPrice() + " TL");
-    }
-
-    void confirm() {
-        String name = txtName.getText().trim();
-
-        if (name.equals("")) {
-            lblWarning.setText("Enter the participant name.");
-            return;
-        }
-        if (cmbWorkshop.getSelectedIndex() == -1) {
-            lblWarning.setText("Select a workshop.");
-            return;
-        }
-        if (!rbMorning.isSelected() && !rbAfternoon.isSelected()) {
-            lblWarning.setText("Select a session.");
-            return;
-        }
-
-        lblWarning.setText(" ");
-
-        String workshop = "";
-        if (cmbWorkshop.getSelectedIndex() == 0) workshop = "Robotics";
-        else if (cmbWorkshop.getSelectedIndex() == 1) workshop = "Design";
-        else workshop = "Coding";
-
-        String session;
-        if (rbMorning.isSelected()) {
-            session = "Morning";
-        } else {
-            session = "Afternoon";
-        }
-
-        String kit = chkKit.isSelected() ? "Yes" : "No";
-
-        txtSummary.setText("Name: " + name
-                + "\nWorkshop: " + workshop
-                + "\nSession: " + session
-                + "\nMaterials kit: " + kit
-                + "\nTotal fee: " + getPrice() + " TL");
-    }
-
-    void clear() {
-        txtName.setText("");
-        cmbWorkshop.setSelectedIndex(-1);
-        sessionGroup.clearSelection();
-        chkKit.setSelected(false);
-        lblWarning.setText(" ");
-        txtSummary.setText("");
-        lblTotal.setText("0 TL");
+        return total;
     }
 
     public static void main(String[] args) {
